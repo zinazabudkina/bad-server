@@ -1,53 +1,48 @@
 import { randomBytes } from 'crypto'
 import { Request, Response } from 'express'
-import { doubleCsrf } from 'csrf-csrf'
-import { REFRESH_TOKEN } from '../config'
+import session from 'express-session'
+import MongoStore from 'connect-mongo'
+import { csrfSync } from 'csrf-sync'
+import { DB_ADDRESS } from '../config'
 
-const csrfSecret =
-    process.env.CSRF_SECRET || randomBytes(32).toString('hex')
+const csrfSession = session({
+    name: '_csrf',
+    secret:
+        process.env.CSRF_SECRET ||
+        randomBytes(32).toString('hex'),
 
-const secure = process.env.COOKIE_SECURE === 'true'
+    resave: false,
+    saveUninitialized: false,
 
-const cookieOptions = {
-    httpOnly: true,
-    sameSite: 'strict' as const,
-    secure,
-    path: '/',
-}
+    store: MongoStore.create({
+        mongoUrl: DB_ADDRESS,
+        collectionName: 'csrf_sessions',
+    }),
 
-const sessionCookieName = secure
-    ? '__Host-csrf-session'
-    : 'csrf-session'
-
-const { generateCsrfToken, doubleCsrfProtection } = doubleCsrf({
-    getSecret: () => csrfSecret,
-
-    getSessionIdentifier: (req) => {
-        const refreshToken = req.cookies[REFRESH_TOKEN.cookie.name]
-
-        if (typeof refreshToken === 'string' && refreshToken) {
-            return `auth:${refreshToken}`
-        }
-
-        return `anonymous:${req.cookies[sessionCookieName] ?? ''}`
+    cookie: {
+        httpOnly: true,
+        sameSite: 'strict',
+        secure: process.env.COOKIE_SECURE === 'true',
+        path: '/',
+        maxAge: 60 * 60 * 1000,
     },
-
-    cookieName: secure ? '__Host-csrf-token' : 'csrf-token',
-    cookieOptions,
 })
 
+const {
+    generateToken,
+    csrfSynchronisedProtection,
+} = csrfSync()
+
 const getCsrfToken = (req: Request, res: Response) => {
-    if (!req.cookies[sessionCookieName]) {
-        const sessionId = randomBytes(32).toString('hex')
-
-        res.cookie(sessionCookieName, sessionId, cookieOptions)
-        req.cookies[sessionCookieName] = sessionId
-    }
-
-    const csrfToken = generateCsrfToken(req, res)
-
     res.setHeader('Cache-Control', 'no-store')
-    res.json({ csrfToken })
+
+    res.json({
+        csrfToken: generateToken(req),
+    })
 }
 
-export { getCsrfToken, doubleCsrfProtection }
+export {
+    csrfSession,
+    getCsrfToken,
+    csrfSynchronisedProtection,
+}

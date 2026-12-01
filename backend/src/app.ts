@@ -10,8 +10,9 @@ import errorHandler from './middlewares/error-handler'
 import serveStatic from './middlewares/serverStatic'
 import routes from './routes'
 import {
+    csrfSession,
     getCsrfToken,
-    doubleCsrfProtection,
+    csrfSynchronisedProtection,
 } from './middlewares/csrf'
 
 const { PORT = 3000 } = process.env
@@ -26,9 +27,11 @@ app.use(
     })
 )
 
-app.get('/csrf-token', getCsrfToken)
+app.use(csrfSession)
 
-app.use(doubleCsrfProtection)
+app.get('/auth/csrf-token', getCsrfToken)
+
+app.use(csrfSynchronisedProtection)
 // app.use(cors({ origin: ORIGIN_ALLOW, credentials: true }));
 // app.use(express.static(path.join(__dirname, 'public')));
 

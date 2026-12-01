@@ -119,7 +119,7 @@ class Api {
 
     private getCsrfToken(): Promise<string> {
         if (!this.csrfTokenRequest) {
-            this.csrfTokenRequest = fetch(`${this.baseUrl}/csrf-token`, {
+            this.csrfTokenRequest = fetch(`${this.baseUrl}/auth/csrf-token`, {
                 credentials: 'include',
                 cache: 'no-store',
             })
