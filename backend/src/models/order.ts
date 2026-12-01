@@ -1,7 +1,11 @@
 /* eslint-disable prefer-arrow-callback */
 import mongoose, { Document, Schema, Types } from 'mongoose'
 import validator from 'validator'
-import { PaymentType, phoneRegExp } from '../middlewares/validations'
+import {
+    PaymentType,
+    phoneRegExp,
+    MAX_PHONE_LENGTH,
+} from '../middlewares/validations'
 import Counter from './counter'
 import User from './user'
 
@@ -59,6 +63,7 @@ const orderSchema: Schema = new Schema(
         phone: {
             type: String,
             required: [true, 'Поле "phone" должно быть заполнено'],
+            maxlength: MAX_PHONE_LENGTH,
             validate: {
                 validator: (v: string) => phoneRegExp.test(v),
                 message: 'Поле "phone" должно быть валидным телефоном.',

@@ -2,7 +2,9 @@ import { Joi, celebrate } from 'celebrate'
 import { Types } from 'mongoose'
 
 // eslint-disable-next-line no-useless-escape
-export const phoneRegExp = /^(\+\d+)?(?:\s|-?|\(?\d+\)?)+$/
+export const MAX_PHONE_LENGTH = 32
+
+export const phoneRegExp = /^\+?(?=[0-9 ()-]{0,30}\d)[0-9 ()-]{1,31}$/
 
 export enum PaymentType {
     Card = 'card',
@@ -35,9 +37,15 @@ export const validateOrderBody = celebrate({
         email: Joi.string().email().required().messages({
             'string.empty': 'Не указан email',
         }),
-        phone: Joi.string().required().pattern(phoneRegExp).messages({
-            'string.empty': 'Не указан телефон',
-        }),
+        phone: Joi.string()
+            .required()
+            .max(MAX_PHONE_LENGTH)
+            .pattern(phoneRegExp)
+            .messages({
+                'string.empty': 'Не указан телефон',
+                'string.max': 'Слишком длинный номер телефона',
+                'string.pattern.base': 'Некорректный номер телефона',
+            }),
         address: Joi.string().required().messages({
             'string.empty': 'Не указан адрес',
         }),
