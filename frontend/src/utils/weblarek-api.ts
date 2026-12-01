@@ -33,6 +33,7 @@ export type ApiListResponse<Type> = {
 class Api {
     private readonly baseUrl: string
     protected options: RequestInit
+    private csrfTokenRequest?: Promise<string>
 
     constructor(baseUrl: string, options: RequestInit = {}) {
         this.baseUrl = baseUrl
@@ -54,20 +55,33 @@ class Api {
     }
 
     protected async request<T>(endpoint: string, options: RequestInit) {
-        try {
-            const res = await fetch(`${this.baseUrl}${endpoint}`, {
-                ...this.options,
-                ...options,
-            })
-            return await this.handleResponse<T>(res)
-        } catch (error) {
-            return Promise.reject(error)
+        const method = (options.method || 'GET').toUpperCase()
+
+        const headers = new Headers(this.options.headers)
+
+        new Headers(options.headers).forEach((value, key) => {
+            headers.set(key, value)
+        })
+
+        if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+            const csrfToken = await this.getCsrfToken()
+
+            headers.set('X-CSRF-Token', csrfToken)
         }
+
+        const res = await fetch(`${this.baseUrl}${endpoint}`, {
+            ...this.options,
+            ...options,
+            headers,
+            credentials: 'include',
+        })
+
+        return this.handleResponse<T>(res)
     }
 
     private refreshToken = () => {
         return this.request<UserResponseToken>('/auth/token', {
-            method: 'GET',
+            method: 'POST',
             credentials: 'include',
         })
     }
@@ -79,6 +93,15 @@ class Api {
         try {
             return await this.request<T>(endpoint, options)
         } catch (error) {
+            if (
+                typeof error !== 'object' ||
+                error === null ||
+                !('statusCode' in error) ||
+                error.statusCode !== 401
+            ) {
+                throw error
+            }
+
             const refreshData = await this.refreshToken()
             if (!refreshData.success) {
                 return Promise.reject(refreshData)
@@ -92,6 +115,22 @@ class Api {
                 },
             })
         }
+    }
+
+    private getCsrfToken(): Promise<string> {
+        if (!this.csrfTokenRequest) {
+            this.csrfTokenRequest = fetch(`${this.baseUrl}/csrf-token`, {
+                credentials: 'include',
+                cache: 'no-store',
+            })
+                .then((res) => this.handleResponse<{ csrfToken: string }>(res))
+                .then((data) => data.csrfToken)
+                .finally(() => {
+                    this.csrfTokenRequest = undefined
+                })
+        }
+
+        return this.csrfTokenRequest
     }
 }
 
@@ -293,7 +332,7 @@ export class WebLarekAPI extends Api implements IWebLarekAPI {
 
     logoutUser = () => {
         return this.request<ServerResponse<unknown>>('/auth/logout', {
-            method: 'GET',
+            method: 'POST',
             credentials: 'include',
         })
     }
