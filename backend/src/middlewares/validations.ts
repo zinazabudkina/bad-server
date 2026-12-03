@@ -141,3 +141,16 @@ export const validateAuthentication = celebrate({
         }),
     }),
 })
+
+export const validateUserUpdateBody = celebrate({
+    body: Joi.object({
+        name: Joi.string().min(2).max(30),
+        email: Joi.string().email(),
+        phone: Joi.string()
+            .max(MAX_PHONE_LENGTH)
+            .pattern(phoneRegExp)
+            .allow(''),
+    })
+        .min(1)
+        .unknown(false),
+})

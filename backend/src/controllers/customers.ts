@@ -180,11 +180,16 @@ export const updateCustomer = async (
     next: NextFunction
 ) => {
     try {
+        const { name, email, phone } = req.body
+
         const updatedUser = await User.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            {
+                $set: { name, email, phone },
+            },
             {
                 new: true,
+                runValidators: true,
             }
         )
             .orFail(
@@ -194,6 +199,7 @@ export const updateCustomer = async (
                     )
             )
             .populate(['orders', 'lastOrder'])
+
         res.status(200).json(updatedUser)
     } catch (error) {
         next(error)
