@@ -1,21 +1,37 @@
-import { existsSync, mkdirSync, rename } from 'fs'
-import { basename, join } from 'path'
+import { mkdir, rename } from 'fs/promises'
+import path from 'path'
+import BadRequestError from '../errors/bad-request-error'
+import {
+    getImageName,
+    IMAGE_DIR,
+    TEMP_DIR,
+} from './imagePaths'
 
-function movingFile(imagePath: string, from: string, to: string) {
-    const fileName = basename(imagePath)
-    const imagePathTemp = join(from, fileName)
-    const imagePathPermanent = join(to, fileName)
+async function movingFile(imagePath: string): Promise<void> {
+    const fileName = getImageName(imagePath)
 
-    mkdirSync(to, { recursive: true })
-    if (!existsSync(imagePathTemp)) {
-        throw new Error('Ошибка при сохранении файла')
+    const imagePathTemp = path.join(
+        TEMP_DIR,
+        fileName
+    )
+
+    const imagePathPermanent = path.join(
+        IMAGE_DIR,
+        fileName
+    )
+
+    await mkdir(IMAGE_DIR, { recursive: true })
+
+    try {
+        await rename(
+            imagePathTemp,
+            imagePathPermanent
+        )
+    } catch (error) {
+        throw new BadRequestError(
+            'Ошибка при сохранении изображения'
+        )
     }
-
-    rename(imagePathTemp, imagePathPermanent, (err) => {
-        if (err) {
-            throw new Error('Ошибка при сохранении файла')
-        }
-    })
 }
 
 export default movingFile

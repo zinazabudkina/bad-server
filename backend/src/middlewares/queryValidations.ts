@@ -1,5 +1,5 @@
 import { Joi, celebrate } from 'celebrate'
-import { StatusType } from '../models/order'
+import { StatusType } from '../types/order'
 
 const page = Joi.number().integer().min(1).max(100000)
 

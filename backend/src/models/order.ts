@@ -8,13 +8,7 @@ import {
 } from '../middlewares/validations'
 import Counter from './counter'
 import User from './user'
-
-export enum StatusType {
-    Cancelled = 'cancelled',
-    Completed = 'completed',
-    New = 'new',
-    Delivering = 'delivering',
-}
+import { StatusType } from '../types/order'
 
 export interface IOrder extends Document {
     id: Types.ObjectId
