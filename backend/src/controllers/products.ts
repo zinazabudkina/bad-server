@@ -26,6 +26,8 @@ const getProducts = async (
         const totalProducts = await Product.countDocuments({})
         const totalPages = Math.ceil(totalProducts / Number(limit))
 
+        res.setHeader('Cache-Control', 'private, max-age=30')
+
         return res.send({
             items: products,
             pagination: {

@@ -16,11 +16,16 @@ const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
                     : 'Некорректная загрузка файла',
         })
     }
-    const statusCode =
-    err.statusCode || err.status || 500
+
+    const statusCode = err.statusCode || err.status || 500
+
     const message =
-        statusCode === 500 ? 'На сервере произошла ошибка' : err.message
-    console.log(err)
+        statusCode >= 500 ? 'На сервере произошла ошибка' : err.message
+
+    console.error({
+        statusCode,
+        name: err.name,
+    })
 
     res.status(statusCode).send({ message })
 }

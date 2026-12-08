@@ -16,9 +16,13 @@ import {
     IMAGE_DIR,
     IMAGE_URL_PREFIX,
 } from './utils/imagePaths'
+import { apiLimiter } from './middlewares/rateLimiter'
 
 const { PORT = 3000 } = process.env
 const app = express()
+
+app.disable('x-powered-by')
+app.set('trust proxy', 1)
 
 app.use(cookieParser())
 
@@ -28,6 +32,8 @@ app.use(
         credentials: true,
     })
 )
+
+app.use(apiLimiter)
 
 app.use(csrfSession)
 
@@ -43,6 +49,7 @@ app.use(
         dotfiles: 'deny',
         index: false,
         redirect: false,
+        maxAge: '1h',
         setHeaders: (res) => {
             res.setHeader(
                 'X-Content-Type-Options',

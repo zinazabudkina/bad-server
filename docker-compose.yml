@@ -19,6 +19,11 @@ services:
       - 27018:27017
     networks:
       - internal
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   backend:
     restart: always
@@ -30,11 +35,16 @@ services:
       - ./backend/src:/app/src
       - public:/app/src/public
     ports:
-      - 3000:3000
+      - "127.0.0.1:3000:3000"
     networks:
       - internal
     depends_on:
       - mongo
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   server:
     build:
@@ -49,6 +59,11 @@ services:
       - backend
     networks:
       - internal
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   frontend:
