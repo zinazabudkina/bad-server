@@ -6,8 +6,19 @@ import { productsSlice } from '@slices/products/products-slice'
 import { profileOrdersSlice } from '@slices/profile-orders/profile-orders-slice'
 import { userSlice } from '@slices/user/user-slice'
 import persistReducer from 'redux-persist/es/persistReducer'
-import storage from 'redux-persist/lib/storage'
 import basketSlice from './slice/basket'
+
+const storage = {
+    getItem: async (key: string) => {
+        return window.localStorage.getItem(key)
+    },
+    setItem: async (key: string, value: string) => {
+        window.localStorage.setItem(key, value)
+    },
+    removeItem: async (key: string) => {
+        window.localStorage.removeItem(key)
+    },
+}
 
 const persistConfigBasket = {
     key: 'basket',

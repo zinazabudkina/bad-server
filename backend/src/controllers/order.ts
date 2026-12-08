@@ -9,7 +9,7 @@ import User from '../models/user'
 import sanitizeComment from '../utils/sanitizeComment'
 import createSearchRegex from '../utils/createSearchRegex'
 
-// eslint-disable-next-line max-len
+ 
 // GET /orders?page=2&limit=5&sort=totalAmount&order=desc&orderDateFrom=2024-07-01&orderDateTo=2024-08-01&status=delivering&totalAmountFrom=100&totalAmountTo=1000&search=%2B1
 
 export const getOrders = async (
@@ -202,11 +202,11 @@ export const getOrdersCurrentUser = async (
             const productIds = products.map((product) => product._id)
 
             orders = orders.filter((order) => {
-                // eslint-disable-next-line max-len
+                 
                 const matchesProductTitle = order.products.some((product) =>
                     productIds.some((id) => id.equals(product._id))
                 )
-                // eslint-disable-next-line max-len
+                 
                 const matchesOrderNumber =
                     !Number.isNaN(searchNumber) &&
                     order.orderNumber === searchNumber
